@@ -1,3 +1,4 @@
+import { evaluateGuardianCheck } from '@guardian-core'
 import {
   formatUsd,
   getRuleSetStatus,
@@ -6,7 +7,6 @@ import {
   mockActionPlan,
   mockActivityItems,
   mockAgentIntent,
-  mockGuardianCheckResult,
   mockRuleSet,
 } from '@shared/mocks'
 import {
@@ -20,7 +20,9 @@ import {
 const parsedRuleSet = ruleSetSchema.parse(mockRuleSet)
 const parsedIntent = agentIntentSchema.parse(mockAgentIntent)
 const parsedActionPlan = actionPlanSchema.parse(mockActionPlan)
-const parsedGuardianCheck = guardianCheckResultSchema.parse(mockGuardianCheckResult)
+const parsedGuardianCheck = guardianCheckResultSchema.parse(
+  evaluateGuardianCheck(parsedActionPlan, parsedRuleSet),
+)
 const parsedActivityItems = mockActivityItems.map((item) =>
   activityItemSchema.parse(item),
 )
