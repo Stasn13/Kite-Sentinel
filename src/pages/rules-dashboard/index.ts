@@ -1,0 +1,1 @@
+export { RulesDashboardPage } from './ui'

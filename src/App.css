@@ -1,0 +1,142 @@
+.app-shell {
+  min-height: 100vh;
+  padding: 48px 20px;
+  background:
+    radial-gradient(circle at top, rgba(25, 91, 255, 0.18), transparent 32%),
+    linear-gradient(180deg, #07111f 0%, #0d1727 52%, #101f34 100%);
+}
+
+.dashboard {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+.dashboard__hero {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard__eyebrow {
+  margin: 0;
+  color: #88a3c7;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dashboard__hero h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+
+.dashboard__hero p {
+  max-width: 62ch;
+  margin: 0;
+  color: #bfd0ea;
+  font-size: 1.05rem;
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.panel {
+  padding: 22px;
+  border: 1px solid rgba(145, 173, 213, 0.18);
+  border-radius: 24px;
+  background: rgba(8, 16, 28, 0.72);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px);
+}
+
+.panel h2,
+.panel h3 {
+  margin-top: 0;
+}
+
+.metric-row,
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(145, 173, 213, 0.14);
+}
+
+.metric-row:first-of-type,
+.list-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.metric-label,
+.list-label {
+  color: #88a3c7;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.status-chip--enabled,
+.status-chip--approved,
+.status-chip--allowed,
+.status-chip--low {
+  background: rgba(61, 211, 143, 0.16);
+  color: #80f0ba;
+}
+
+.status-chip--medium,
+.status-chip--proposed {
+  background: rgba(255, 190, 92, 0.16);
+  color: #ffd287;
+}
+
+.status-chip--blocked,
+.status-chip--high {
+  background: rgba(255, 107, 107, 0.16);
+  color: #ff9b9b;
+}
+
+.status-chip--signature {
+  background: rgba(103, 132, 255, 0.16);
+  color: #b7c7ff;
+}
+
+.panel ul {
+  padding-left: 18px;
+  margin-bottom: 0;
+  color: #d5e1f3;
+}
+
+.panel li + li {
+  margin-top: 8px;
+}
+
+.dashboard__footer {
+  color: #88a3c7;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 32px 16px 56px;
+  }
+
+  .panel {
+    padding: 18px;
+    border-radius: 20px;
+  }
+}
