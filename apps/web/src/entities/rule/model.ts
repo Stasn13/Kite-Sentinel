@@ -1,4 +1,4 @@
-import type { RuleSet } from '../../shared/types'
+import type { RuleSet } from '@shared/types'
 
 export function formatUsd(amount: number) {
   return new Intl.NumberFormat('en-US', {

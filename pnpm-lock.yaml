@@ -6,17 +6,24 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  apps/api: {}
+
+  apps/web:
     dependencies:
+      '@guardian-core':
+        specifier: workspace:*
+        version: link:../../packages/guardian-core
+      '@kite-sentinel/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       react:
         specifier: ^19.2.4
         version: 19.2.4
       react-dom:
         specifier: ^19.2.4
         version: 19.2.4(react@19.2.4)
-      zod:
-        specifier: ^4.1.12
-        version: 4.3.6
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.4
@@ -49,11 +56,25 @@ importers:
         specifier: ~5.9.3
         version: 5.9.3
       typescript-eslint:
-        specifier: ^8.57.0
+        specifier: ^8.57.2
         version: 8.57.2(eslint@9.39.4)(typescript@5.9.3)
       vite:
-        specifier: ^8.0.1
+        specifier: ^8.0.3
         version: 8.0.3(@types/node@24.12.0)
+
+  packages/guardian-core:
+    dependencies:
+      '@kite-sentinel/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/planner-core: {}
+
+  packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.3.6
+        version: 4.3.6
 
 packages:
 

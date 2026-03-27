@@ -8,14 +8,14 @@ import {
   mockAgentIntent,
   mockGuardianCheckResult,
   mockRuleSet,
-} from '../../shared/mocks'
+} from '@shared/mocks'
 import {
   activityItemSchema,
   actionPlanSchema,
   agentIntentSchema,
   guardianCheckResultSchema,
   ruleSetSchema,
-} from '../../shared/schemas'
+} from '@shared/schemas'
 
 const parsedRuleSet = ruleSetSchema.parse(mockRuleSet)
 const parsedIntent = agentIntentSchema.parse(mockAgentIntent)

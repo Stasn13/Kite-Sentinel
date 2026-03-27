@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../node_modules/.tmp/apps-web-tsconfig.app.tsbuildinfo",
+    "types": ["vite/client"],
+    "composite": true
+  },
+  "include": ["src", "../../packages/shared/src", "../../packages/guardian-core/src"]
+}
