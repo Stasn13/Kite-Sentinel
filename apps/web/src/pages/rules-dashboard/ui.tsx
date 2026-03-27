@@ -1,28 +1,28 @@
-import { evaluateGuardianCheck } from '@guardian-core'
+import { startTransition, useEffect, useState } from 'react'
+
 import {
   formatUsd,
   getRuleSetStatus,
 } from '../../entities/rule'
 import {
-  mockActionPlan,
   mockActivityItems,
   mockAgentIntent,
   mockRuleSet,
 } from '@shared/mocks'
 import {
   activityItemSchema,
-  actionPlanSchema,
   agentIntentSchema,
-  guardianCheckResultSchema,
   ruleSetSchema,
 } from '@shared/schemas'
+import type { ActionPlan, GuardianCheckResult } from '@shared/types'
+
+import {
+  requestGuardianCheck,
+  requestPlannerPreview,
+} from '../../shared/lib/kite-sentinel-api'
 
 const parsedRuleSet = ruleSetSchema.parse(mockRuleSet)
 const parsedIntent = agentIntentSchema.parse(mockAgentIntent)
-const parsedActionPlan = actionPlanSchema.parse(mockActionPlan)
-const parsedGuardianCheck = guardianCheckResultSchema.parse(
-  evaluateGuardianCheck(parsedActionPlan, parsedRuleSet),
-)
 const parsedActivityItems = mockActivityItems.map((item) =>
   activityItemSchema.parse(item),
 )
@@ -36,6 +36,61 @@ function getActivityChipClass(status: string) {
 }
 
 export function RulesDashboardPage() {
+  const [actionPlan, setActionPlan] = useState<ActionPlan | null>(null)
+  const [guardianCheck, setGuardianCheck] = useState<GuardianCheckResult | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadPreview() {
+      setIsLoading(true)
+      setErrorMessage(null)
+
+      try {
+        const plannerResponse = await requestPlannerPreview({
+          intent: parsedIntent,
+          ruleSet: parsedRuleSet,
+        })
+
+        const guardianResponse = await requestGuardianCheck({
+          actionPlan: plannerResponse.actionPlan,
+          ruleSet: parsedRuleSet,
+        })
+
+        if (isCancelled) {
+          return
+        }
+
+        startTransition(() => {
+          setActionPlan(plannerResponse.actionPlan)
+          setGuardianCheck(guardianResponse.result)
+        })
+      } catch (error) {
+        if (isCancelled) {
+          return
+        }
+
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : 'Unable to load planner and guardian preview.',
+        )
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadPreview()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [])
+
   return (
     <main className="app-shell">
       <section className="dashboard">
@@ -93,49 +148,79 @@ export function RulesDashboardPage() {
             </div>
             <div className="metric-row">
               <span className="metric-label">Plan</span>
-              <strong>{parsedActionPlan.title}</strong>
+              <strong>{actionPlan?.title ?? 'Loading preview...'}</strong>
             </div>
             <div className="metric-row">
               <span className="metric-label">Type</span>
-              <strong>{parsedActionPlan.type}</strong>
+              <strong>{actionPlan?.type ?? 'Pending'}</strong>
             </div>
             <div className="metric-row">
               <span className="metric-label">Route</span>
               <strong>
-                {parsedActionPlan.tokenIn} → {parsedActionPlan.tokenOut}
+                {actionPlan?.tokenIn ?? '...'} → {actionPlan?.tokenOut ?? '...'}
               </strong>
             </div>
             <div className="metric-row">
               <span className="metric-label">Signature</span>
               <span className="status-chip status-chip--signature">
-                {parsedActionPlan.requiresSignature ? 'Required' : 'Not needed'}
+                {actionPlan ? (actionPlan.requiresSignature ? 'Required' : 'Not needed') : 'Pending'}
               </span>
             </div>
           </article>
 
           <article className="panel">
             <h2>Guardian Result</h2>
+            {errorMessage ? <p className="panel__error">{errorMessage}</p> : null}
             <div className="metric-row">
               <span className="metric-label">Decision</span>
-              <span className="status-chip status-chip--allowed">
-                {parsedGuardianCheck.isAllowed ? 'Allowed' : 'Blocked'}
+              <span
+                className={`status-chip ${
+                  guardianCheck?.isAllowed
+                    ? 'status-chip--allowed'
+                    : guardianCheck
+                      ? 'status-chip--blocked'
+                      : 'status-chip--signature'
+                }`}
+              >
+                {guardianCheck ? (guardianCheck.isAllowed ? 'Allowed' : 'Blocked') : 'Pending'}
               </span>
             </div>
             <div className="metric-row">
               <span className="metric-label">Risk</span>
-              <span className={getRiskChipClass(parsedGuardianCheck.risk.level)}>
-                {parsedGuardianCheck.risk.level}
+              <span
+                className={
+                  guardianCheck
+                    ? getRiskChipClass(guardianCheck.risk.level)
+                    : 'status-chip status-chip--signature'
+                }
+              >
+                {guardianCheck?.risk.level ?? 'loading'}
               </span>
             </div>
-            <p>{parsedGuardianCheck.decodedAction}</p>
+            <p>
+              {guardianCheck?.decodedAction ??
+                'Requesting planner preview and running guardian checks through the API.'}
+            </p>
             <h3>Reasons</h3>
             <ul>
-              {parsedGuardianCheck.risk.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
+              {(guardianCheck?.risk.reasons ?? ['Awaiting guardian response from the API.']).map(
+                (reason) => (
+                  <li key={reason}>{reason}</li>
+                ),
+              )}
             </ul>
             <h3>Safer alternative</h3>
-            <p>{parsedGuardianCheck.risk.saferAlternative}</p>
+            <p>{guardianCheck?.risk.saferAlternative ?? 'Pending guardian analysis.'}</p>
+            <div className="panel__actions">
+              <button
+                className="ghost-button"
+                type="button"
+                onClick={() => window.location.reload()}
+                disabled={isLoading}
+              >
+                Refresh Preview
+              </button>
+            </div>
           </article>
         </div>
 

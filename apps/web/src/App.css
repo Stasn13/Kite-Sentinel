@@ -60,6 +60,10 @@
   margin-top: 0;
 }
 
+.panel p {
+  color: #d5e1f3;
+}
+
 .metric-row,
 .list-row {
   display: flex;
@@ -123,6 +127,39 @@
 
 .panel li + li {
   margin-top: 8px;
+}
+
+.panel__error {
+  margin: 0 0 12px;
+  color: #ffb2b2;
+}
+
+.panel__actions {
+  margin-top: 18px;
+}
+
+.ghost-button {
+  border: 1px solid rgba(145, 173, 213, 0.28);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(18, 31, 51, 0.7);
+  color: #f5f7fb;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.ghost-button:hover:enabled {
+  transform: translateY(-1px);
+  border-color: rgba(145, 173, 213, 0.5);
+  background: rgba(29, 45, 69, 0.88);
+}
+
+.ghost-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .dashboard__footer {

@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
+    "tsBuildInfoFile": "../../node_modules/.tmp/apps-api-tsconfig.tsbuildinfo",
     "types": ["node"]
   },
   "include": ["src", "../../packages/shared/src", "../../packages/guardian-core/src"]
